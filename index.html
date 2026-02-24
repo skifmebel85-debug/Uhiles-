@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>УХИЛЕС: НЕ ПОЙМАЮТ!</title>
+<style>
+body{margin:0;overflow:hidden;background:#111;font-family:Arial;color:#fff}
+canvas{display:block}
+#hud{position:absolute;top:10px;left:10px;font-size:14px}
+#progress{position:absolute;top:10px;left:50%;transform:translateX(-50%)}
+.bar{width:260px;height:6px;background:#444}
+.fill{height:6px;background:#e53935;width:0%}
+</style>
+</head>
+<body>
+
+<div id="hud"></div>
+<div id="progress"><div class="bar"><div class="fill" id="fill"></div></div></div>
+<canvas id="game"></canvas>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+ canvas.width=innerWidth;
+  canvas.height=innerHeight;
+   ground=canvas.height-120;
+   }
+   window.addEventListener("resize",resize);
+   resize();
+
+   let ground;
+   let level=1;
+   let lives=3;
+   let continuesCount=3;
+   let time=0;
+   let duration=90;
+
+   let player={x:120,y:0,w:40,h:70,dy:0,jump:false};
+   let enemies=[];
+   let enemyCount=3;
+   let busX=-200;
+
+   function spawnEnemies(n){
+    enemies=[];
+     for(let i=0;i<n;i++){
+       enemies.push({x:player.x-200-i*25});
+        }
+        }
+        spawnEnemies(enemyCount);
+
+        function updateHUD(){
+         document.getElementById("hud").innerText=
+          "Уровень: "+level+" | Жизни: "+lives+" | Continues: "+continuesCount;
+
+           document.getElementById("fill").style.width=
+            ((time/duration)*100)+"%";
+            }
+
+            function update(){
+             time+=1/60;
+
+              if(time>duration){
+                level++;
+                  time=0;
+                   }
+
+                    if(time>20)enemyCount=8;
+                     if(time>40)enemyCount=15;
+                      if(time>60)enemyCount=22;
+                       if(time>75)enemyCount=30;
+
+                        spawnEnemies(enemyCount);
+
+                         player.y+=player.dy;
+                          player.dy+=0.8;
+
+                           if(player.y>=ground){
+                             player.y=ground;
+                               player.jump=false;
+                                }
+
+                                 enemies.forEach(e=>e.x+=1.5+level*0.05);
+                                  busX+=1.4+level*0.05;
+
+                                   if(enemies[0].x>player.x-20){
+                                     lives--;
+                                       if(lives<=0){
+                                          if(continuesCount>0){
+                                              continuesCount--;
+                                                  lives=3;
+                                                     }else{
+                                                         level=1;
+                                                             lives=3;
+                                                                 continuesCount=3;
+                                                                    }
+                                                                      }
+                                                                       }
+
+                                                                        updateHUD();
+                                                                        }
+
+                                                                        function draw(){
+                                                                         ctx.clearRect(0,0,canvas.width,canvas.height);
+
+                                                                          ctx.fillStyle=level%2===0?"#1a1f24":"#2d3436";
+                                                                           ctx.fillRect(0,0,canvas.width,canvas.height);
+
+                                                                            ctx.fillStyle="#444";
+                                                                             ctx.fillRect(0,ground,canvas.width,120);
+
+                                                                              ctx.fillStyle="#ffcc66";
+                                                                               ctx.fillRect(player.x,player.y-player.h,player.w,player.h);
+
+                                                                                ctx.fillStyle="#2e7d32";
+                                                                                 enemies.forEach(e=>{
+                                                                                   ctx.fillRect(e.x,ground-60,30,60);
+                                                                                    });
+
+                                                                                     ctx.fillStyle="#111";
+                                                                                      ctx.fillRect(busX,ground-80,140,80);
+                                                                                      }
+
+                                                                                      function loop(){
+                                                                                       update();
+                                                                                        draw();
+                                                                                         requestAnimationFrame(loop);
+                                                                                         }
+
+                                                                                         canvas.addEventListener("touchstart",()=>{
+                                                                                          if(!player.jump){
+                                                                                            player.dy=-15;
+                                                                                              player.jump=true;
+                                                                                               }
+                                                                                               });
+
+                                                                                               loop();
+                                                                                               </script>
+
+                                                                                               </body>
+                                                                                               </html>
